@@ -49,3 +49,24 @@ For technical details and full experimental results, see [the paper](http://proc
   year = 	 {2017}
 }
 ```
+
+## Privacy Analysis Change Note 
+[Humphries, Lin, and Yekhanin](https://github.com/t3humphries/PE-means) uncovered the following three inconsistencies in the privacy analysis between the [paper](https://proceedings.mlr.press/v70/balcan17a.html) and the code in this repo:
+
+**1. Budget overrun in Lloyd refinement (`clustering.m`)**
+
+The code runs an extra Lloyd refinement step not in the paper. With `T=1` the overall budget of `clustering.m` breaks down as: candidate `2ε/3`, localsearch `ε/12`, recover `ε/6`, `nLloyd` steps of Lloyd at `ε/(2·nLloyd)` each — totaling `17ε/12`. 
+
+**Fix:** use `ε/(12·nLloyd)` for the Lloyd recover calls, so everything sums to `ε`.
+
+**2. Exponential mechanism sensitivity off by 2× (`localsearch.m`)**
+
+The code uses sensitivity `Lambda^2 = (2·range)^2`, but the paper uses `8·Λ² = 8·range^2`. 
+
+**Fix:** change `exp(-ε·gains / (Lambda^2 ·(T+1)))` to `exp(-ε·gains / (2·Lambda^2·(T+1)))` (both the per-iteration and output-selection calls).
+
+**3. Laplace noise scale missing `√d` and diameter factor (`recover.m`)**
+
+The code adds Laplace noise with scale `range/(ε·n)` where `range` is the L₂ radius. Two issues: (a) Laplace needs an L₁ sensitivity bound, which for an L₂ ball of radius `range` in `d` dimensions is `√d·range`; (b) `range` is a radius so the max per-point change is `2·range`. 
+
+**Fix**: change scale to `(2·√d·range)/(ε·n)`.

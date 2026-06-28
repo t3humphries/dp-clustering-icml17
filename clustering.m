@@ -70,7 +70,7 @@ for iter=1:T
         z_centers=zeros(d,k);
         totalloss=0;
         for j=1:k
-            z_centers(:,j)=recover(x_data(:,clusters{j}),length(clusters{j}),d,epsilon/(2*nLloyd));
+            z_centers(:,j)=recover(x_data(:,clusters{j}),length(clusters{j}),d,epsilon/(12*nLloyd));
             totalloss=totalloss+sum(sum((x_data(:,clusters{j})-z_centers(:,j)*ones(1,length(clusters{j}))).^2));
         end;
     end;
