@@ -28,14 +28,14 @@ for iter=1:T
             gains(i,j)=newloss-loss;
         end;
     end;
-    raw_exp=exp(-epsilon*gains/(Lambda^2*(T+1)));
+    raw_exp=exp(-epsilon*gains/(2*Lambda^2*(T+1)));
     [i,j]=sample_discrete(raw_exp);
     centerid(i)=j;
     recordloss(iter)=sum(min(weightmat(centerid,:),[],1));
     loss=recordloss(iter);
     recordid(:,iter)=centerid;
 end;
-[iter,~]=sample_discrete(exp(-epsilon*recordloss/(Lambda^2*(T+1))));
+[iter,~]=sample_discrete(exp(-epsilon*recordloss/(2*Lambda^2*(T+1))));
 centerid=recordid(:,iter);
 centers=candidate(:,centerid);
 end
